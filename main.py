@@ -36,6 +36,7 @@ def predict_rub_salary_superjob(vacancy):
 
 def get_habr_stats(language):
     page, vacancies = 1, []
+    total_found = 0
     while True:
         params = {
             "q": language,
@@ -46,7 +47,9 @@ def get_habr_stats(language):
         if not response.ok:
             logging.error(f"HABR HTTP {response.status_code} for '{language}' page {page}")
             break
-        page_vacancies = response.json().get("list", [])
+        payload = response.json()
+        page_vacancies = payload.get("list", [])
+        total_found = payload.get("meta", {}).get("totalResults", 0)
         if not page_vacancies:
             break
         vacancies.extend(page_vacancies)
@@ -55,7 +58,7 @@ def get_habr_stats(language):
     predicted_salaries = [salary for vacancy in vacancies
                          if (salary := predict_rub_salary_habr(vacancy))]
     return {
-        "vacancies_found": len(vacancies),
+        "vacancies_found": total_found,
         "vacancies_processed": len(predicted_salaries),
         "average_salary": int(sum(predicted_salaries) / len(predicted_salaries)) if predicted_salaries else 0,
     }
@@ -64,6 +67,7 @@ def get_habr_stats(language):
 def get_superjob_stats(language, secret_key):
     headers = {"X-Api-App-Id": secret_key}
     page, vacancies = 0, []
+    total_found = 0
     while True:
         params = {
             "town": 4,
@@ -76,7 +80,9 @@ def get_superjob_stats(language, secret_key):
         if not response.ok:
             logging.error(f"SuperJob HTTP {response.status_code} for '{language}' page {page}")
             break
-        page_vacancies = response.json().get("objects", [])
+        payload = response.json()
+        page_vacancies = payload.get("objects", [])
+        total_found = payload.get("total", 0)
         if not page_vacancies:
             break
         vacancies.extend(page_vacancies)
@@ -85,7 +91,7 @@ def get_superjob_stats(language, secret_key):
     predicted_salaries = [salary for vacancy in vacancies
                          if (salary := predict_rub_salary_superjob(vacancy))]
     return {
-        "vacancies_found": len(vacancies),
+        "vacancies_found": total_found,
         "vacancies_processed": len(predicted_salaries),
         "average_salary": int(sum(predicted_salaries) / len(predicted_salaries)) if predicted_salaries else 0,
     }
