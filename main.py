@@ -36,8 +36,6 @@ def get_habr_stats(language):
     while True:
         params = {
             "q": language,
-            "with_salary": "true",
-            "currency": "RUR",
             "page": page,
             "per_page": 25,
         }
