@@ -9,6 +9,10 @@ logging.basicConfig(level=logging.ERROR, format="%(levelname)s: %(message)s")
 HABR_URL = "https://career.habr.com/api/frontend/vacancies"
 SUPERJOB_URL = "https://api.superjob.ru/2.0/vacancies/"
 LANGUAGES = ["Python", "Java", "JavaScript", "TypeScript", "PHP", "C++", "C#", "Go", "Ruby"]
+MOSCOW_TOWN_ID = 4
+DEVELOPMENT_CATALOGUE_ID = 48
+VACANCIES_PER_PAGE_HABR = 25
+VACANCIES_PER_PAGE_SUPERJOB = 100
 
 
 def predict_salary(salary_from, salary_to):
@@ -41,7 +45,7 @@ def get_habr_stats(language):
         params = {
             "q": language,
             "page": page,
-            "per_page": 25,
+            "per_page": VACANCIES_PER_PAGE_HABR,
         }
         response = requests.get(HABR_URL, params=params)
         if not response.ok:
@@ -70,11 +74,11 @@ def get_superjob_stats(language, secret_key):
     total_found = 0
     while True:
         params = {
-            "town": 4,
-            "catalogues": 48,
+            "town": MOSCOW_TOWN_ID,
+            "catalogues": DEVELOPMENT_CATALOGUE_ID,
             "keyword": language,
             "page": page,
-            "count": 100,
+            "count": VACANCIES_PER_PAGE_SUPERJOB,
         }
         response = requests.get(SUPERJOB_URL, headers=headers, params=params)
         if not response.ok:
