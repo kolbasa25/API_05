@@ -60,7 +60,7 @@ def get_habr_stats(language):
         page += 1
 
     predicted_salaries = [salary for vacancy in vacancies
-                         if (salary := predict_rub_salary_habr(vacancy))]
+                         if (salary := predict_rub_salary_habr(vacancy)) and salary > 0]
     return {
         "vacancies_found": total_found,
         "vacancies_processed": len(predicted_salaries),
@@ -93,7 +93,7 @@ def get_superjob_stats(language, secret_key):
         page += 1
 
     predicted_salaries = [salary for vacancy in vacancies
-                         if (salary := predict_rub_salary_superjob(vacancy))]
+                         if (salary := predict_rub_salary_superjob(vacancy)) and salary > 0]
     return {
         "vacancies_found": total_found,
         "vacancies_processed": len(predicted_salaries),
