@@ -46,17 +46,18 @@ def get_habr_stats(language):
         if not response.ok:
             logging.error(f"HABR HTTP {response.status_code} for '{language}' page {page}")
             break
-        items = response.json().get("list", [])
-        if not items:
+        page_vacancies = response.json().get("list", [])
+        if not page_vacancies:
             break
-        vacancies.extend(items)
+        vacancies.extend(page_vacancies)
         page += 1
 
-    salaries = [s for v in vacancies if (s := predict_rub_salary_habr(v))]
+    predicted_salaries = [salary for vacancy in vacancies
+                         if (salary := predict_rub_salary_habr(vacancy))]
     return {
         "vacancies_found": len(vacancies),
-        "vacancies_processed": len(salaries),
-        "average_salary": int(sum(salaries) / len(salaries)) if salaries else 0,
+        "vacancies_processed": len(predicted_salaries),
+        "average_salary": int(sum(predicted_salaries) / len(predicted_salaries)) if predicted_salaries else 0,
     }
 
 
@@ -75,24 +76,25 @@ def get_superjob_stats(language, secret_key):
         if not response.ok:
             logging.error(f"SuperJob HTTP {response.status_code} for '{language}' page {page}")
             break
-        items = response.json().get("objects", [])
-        if not items:
+        page_vacancies = response.json().get("objects", [])
+        if not page_vacancies:
             break
-        vacancies.extend(items)
+        vacancies.extend(page_vacancies)
         page += 1
 
-    salaries = [s for v in vacancies if (s := predict_rub_salary_superjob(v))]
+    predicted_salaries = [salary for vacancy in vacancies
+                         if (salary := predict_rub_salary_superjob(vacancy))]
     return {
         "vacancies_found": len(vacancies),
-        "vacancies_processed": len(salaries),
-        "average_salary": int(sum(salaries) / len(salaries)) if salaries else 0,
+        "vacancies_processed": len(predicted_salaries),
+        "average_salary": int(sum(predicted_salaries) / len(predicted_salaries)) if predicted_salaries else 0,
     }
 
 
-def print_table(stats, title):
+def print_table(languages_stats, title):
     header = [["Язык", "Найдено вакансий", "Обработано вакансий", "Средняя зарплата"]]
-    rows = [[lang, s["vacancies_found"], s["vacancies_processed"], s["average_salary"]]
-            for lang, s in stats.items()]
+    rows = [[language, stats["vacancies_found"], stats["vacancies_processed"], stats["average_salary"]]
+            for language, stats in languages_stats.items()]
     print(AsciiTable(header + rows, title).table)
 
 
@@ -100,8 +102,8 @@ def main():
     load_dotenv()
     secret_key = os.getenv("SJ_SECRET_KEY")
 
-    habr_stats = {lang: get_habr_stats(lang) for lang in LANGUAGES}
-    superjob_stats = {lang: get_superjob_stats(lang, secret_key) for lang in LANGUAGES}
+    habr_stats = {language: get_habr_stats(language) for language in LANGUAGES}
+    superjob_stats = {language: get_superjob_stats(language, secret_key) for language in LANGUAGES}
 
     print_table(habr_stats, "Habr Moscow")
     print_table(superjob_stats, "SuperJob Moscow")
