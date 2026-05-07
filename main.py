@@ -4,7 +4,7 @@ import requests
 from terminaltables import AsciiTable
 from dotenv import load_dotenv
 
-logging.basicConfig(level=logging.ERROR, format="%(levelname)s: %(message)s")
+logger = logging.getLogger(__file__)
 
 HABR_URL = "https://career.habr.com/api/frontend/vacancies"
 SUPERJOB_URL = "https://api.superjob.ru/2.0/vacancies/"
@@ -49,7 +49,7 @@ def get_habr_stats(language):
         }
         response = requests.get(HABR_URL, params=params)
         if not response.ok:
-            logging.error(f"HABR HTTP {response.status_code} for '{language}' page {page}")
+            logger.error(f"HABR HTTP {response.status_code} for '{language}' page {page}")
             break
         payload = response.json()
         page_vacancies = payload.get("list", [])
@@ -82,7 +82,7 @@ def get_superjob_stats(language, secret_key):
         }
         response = requests.get(SUPERJOB_URL, headers=headers, params=params)
         if not response.ok:
-            logging.error(f"SuperJob HTTP {response.status_code} for '{language}' page {page}")
+            logger.error(f"SuperJob HTTP {response.status_code} for '{language}' page {page}")
             break
         payload = response.json()
         page_vacancies = payload.get("objects", [])
@@ -120,4 +120,6 @@ def main():
 
 
 if __name__ == "__main__":
+    logging.basicConfig(level=logging.ERROR, format="%(levelname)s: %(message)s")
+    logger.setLevel(logging.ERROR)
     main()
